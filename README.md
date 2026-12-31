@@ -13,6 +13,8 @@ LINE → TimeBoard 後端 ─（圖片、記 …、筆記 …）→ 流水筆記
 | `docs/` | 前端網頁（PWA），放 GitHub Pages |
 | `apps-script/Code.gs` | 後端，貼到 Apps Script |
 | `apps-script/TimeBoardBridge.gs` | LINE 轉接，貼到 TimeBoard 的 Apps Script |
+| `windows/` | Windows 桌面小工具 |
+| `android/` | Android 主畫面小工具 |
 | `dev/` | 本機試用與測試，不用上傳 |
 
 ## 本機試用
@@ -49,6 +51,23 @@ TimeBoard 會在轉接時一併交出 LINE 頻道權杖，流水筆記用它下�
 - **電腦：** 用 Chrome 或 Edge 開啟連線連結，按「連線」，再點網址列右側的安裝圖示。
 - **Android：** 用 Chrome 開啟連線連結，按「連線」，選單 →「加到主畫面」。
 - **iPhone：** 用 Safari 開啟前端網址，分享 →「加入主畫面」。從主畫面打開後，點右上角「尚未連線」，把整段連線連結貼到「後端網址」欄。主畫面版和 Safari 的資料是分開的，所以要在主畫面版裡連線。
+
+## 桌面小工具
+
+直接攤開在桌面上，按日期列出最近的筆記；按「＋」輸入文字或圖片。色條：藍色是 App、綠色是 LINE、橘色是待辦（可直接勾選）。兩個小工具都用 LINE「筆記 登入」回覆的連結連線。
+
+### Windows
+執行 `windows/build.ps1` 產生 `FlowNotes.exe`（使用 Windows 內建編譯器，不用安裝任何東西），再開啟它。
+- 拖曳空白處移動，拖右下角調整大小；固定在其他視窗下面，按 Win + D 就看得到。
+- 按右鍵可重新整理、設定開機時自動啟動、重新連線或結束。
+- 輸入時可用 Ctrl + V 貼上截圖、Ctrl + Enter 送出。每分鐘自動更新。
+- 連線資料與快取用你的 Windows 帳號加密，存在 `windows/data`。
+
+### Android（9 以上）
+從 [Releases](https://github.com/kmes101098-del/flow-notes/releases) 下載最新的 `flow-notes.apk` 安裝，開啟「流水筆記」貼上連結，再按「把小工具放到主畫面」。
+- 新增後會立即更新；其他裝置或 LINE 的新筆記最多約 15 分鐘出現（Android 的背景限制），按 ⟳ 可立即更新。
+- 在其他 App 按「分享」，也能把文字或圖片記進來。
+- 推送 `android/` 的變更後，GitHub Actions 會自動建置、在模擬器測試並發布。簽署金鑰只存在 Actions 快取，太久沒建置會換新；若更新時顯示無法安裝，請先移除舊版再安裝並重新連線。
 
 ## LINE 指令
 
