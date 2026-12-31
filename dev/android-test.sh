@@ -2,14 +2,15 @@
 # 在模擬器裡實測 Android 小工具：連線、顯示、勾選待辦、從＋新增
 set -ex
 mkdir -p shots
-node dev/server.js > server.log & sleep 2
+node dev/server.js > server.log 2>&1 & SERVER=$!
+sleep 2
 node dev/seed.js link.txt
 LINK=$(node -e '
 const l=require("fs").readFileSync("link.txt","utf8"),d=JSON.parse(Buffer.from(l.split("connect=")[1],"base64url"));
 d.url=d.url.replace("localhost","10.0.2.2");console.log("https://x/#connect="+Buffer.from(JSON.stringify(d)).toString("base64url"))')
 export KEY=$(node -e 'console.log(JSON.parse(Buffer.from(require("fs").readFileSync("link.txt","utf8").split("connect=")[1],"base64url")).key)')
 P=tw.flownotes.dev
-trap 'adb logcat -d -s FlowNotes FlowNotesTest AndroidRuntime AppWidgetHostView RemoteViews | tail -80' EXIT
+trap 'kill $SERVER; adb logcat -d -s FlowNotes FlowNotesTest AndroidRuntime AppWidgetHostView RemoteViews | tail -80' EXIT
 adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb shell appwidget grantbind --package $P --user 0
 adb shell am start -W -n $P/tw.flownotes.ConnectActivity; sleep 3; adb exec-out screencap -p > shots/1-connect.png
