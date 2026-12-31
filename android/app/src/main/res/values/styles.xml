@@ -1,0 +1,21 @@
+<resources>
+    <color name="panel">#EB232528</color>
+    <color name="solid">#FF232528</color>
+    <color name="ink">#F5F6F7</color>
+    <color name="soft">#A9AEB3</color>
+    <color name="line">#33FFFFFF</color>
+    <color name="field">#26FFFFFF</color>
+    <color name="accent">#7CC4F5</color>
+    <style name="App" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@color/solid</item>
+        <item name="android:statusBarColor">@color/solid</item>
+        <item name="android:navigationBarColor">@color/solid</item>
+    </style>
+    <style name="Popup" parent="@android:style/Theme.Material.Dialog.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowBackground">@drawable/popup</item>
+        <item name="android:windowMinWidthMinor">92%</item>
+        <item name="android:windowMinWidthMajor">60%</item>
+    </style>
+</resources>

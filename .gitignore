@@ -2,3 +2,9 @@ node_modules/
 .env
 *.env
 .claude/
+windows/data*/
+windows/*.exe
+windows/*.ico
+android/.gradle/
+android/build/
+android/app/build/

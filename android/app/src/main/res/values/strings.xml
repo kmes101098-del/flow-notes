@@ -1,0 +1,9 @@
+<resources>
+    <string name="app_name">流水筆記</string>
+    <string name="share_label">記到流水筆記</string>
+    <string name="widget_description">在主畫面攤開最近的筆記，按＋就能記</string>
+    <string name="add">新增筆記</string>
+    <string name="refresh">重新整理</string>
+    <string name="not_connected">點這裡連線到流水筆記</string>
+    <string name="plus" translatable="false">＋</string>
+</resources>

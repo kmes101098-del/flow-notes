@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- 只在測試版：在模擬器裡把小工具實際顯示出來，並連到本機模擬後端 -->
+    <application android:usesCleartextTraffic="true">
+        <activity android:name=".PreviewActivity" android:exported="true" />
+    </application>
+</manifest>

@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'tw.flownotes'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'tw.flownotes'
+        minSdk 28
+        targetSdk 34
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1') as int)
+        versionName "1.0.${versionCode}"
+    }
+    buildFeatures { buildConfig true }
+    buildTypes {
+        // 個人自行安裝用，不上架，所以用本機產生的金鑰簽署
+        release { signingConfig signingConfigs.debug }
+        debug { applicationIdSuffix '.dev' }
+    }
+    compileOptions { sourceCompatibility 17; targetCompatibility 17 }
+    lint { abortOnError true; checkReleaseBuilds true; disable 'OldTargetApi', 'GradleDependency' }
+}
