@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>流水筆記</title>
+<meta name="theme-color" content="#f4f6f5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#141a1c" media="(prefers-color-scheme: dark)">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' blob: data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; base-uri 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="流水筆記">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1>流水筆記</h1>
+    <input id="search" type="search" placeholder="搜尋" aria-label="搜尋筆記" autocomplete="off">
+    <button id="status" class="status" type="button"></button>
+  </div>
+</header>
+
+<main>
+  <form id="composer">
+    <textarea id="text" rows="2" maxlength="20000" placeholder="記點什麼…" aria-label="筆記內容"></textarea>
+    <div id="previews" class="previews" hidden></div>
+    <div class="tools">
+      <button type="button" id="pick">加圖片</button>
+      <button type="button" id="todo" aria-pressed="false">待辦</button>
+      <span class="hint">可貼上或拖入圖片，Ctrl + Enter 送出</span>
+      <button type="submit" class="primary" id="send" disabled>記下</button>
+    </div>
+    <input type="file" id="file" accept="image/*" multiple hidden>
+  </form>
+
+  <nav id="filters" aria-label="篩選筆記"></nav>
+  <div id="stream"></div>
+  <p id="empty" class="empty" hidden></p>
+</main>
+
+<div id="toast" role="status" hidden></div>
+
+<dialog id="viewer" aria-label="圖片"><button type="button" data-close aria-label="關閉圖片"><img alt=""></button></dialog>
+
+<dialog id="settings" aria-labelledby="settings-title">
+  <form id="connect" method="dialog">
+    <h2 id="settings-title">同步與備份</h2>
+    <p id="settings-state"></p>
+    <label>後端網址<input id="api-url" type="url" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+    <label>存取金鑰<input id="api-key" type="password" autocomplete="off"></label>
+    <p class="note">也可以把 LINE 回覆的整段「登入」連結貼到後端網址欄，會自動拆開。</p>
+    <p id="connect-error" class="error" role="alert" hidden></p>
+    <div class="actions">
+      <button type="submit" class="primary">連線</button>
+      <button type="button" id="export">匯出 Markdown</button>
+      <button type="button" id="disconnect">登出這台裝置</button>
+      <button type="button" data-close>關閉</button>
+    </div>
+  </form>
+</dialog>
+
+<script src="app.js"></script>
+</body>
+</html>
