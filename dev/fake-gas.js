@@ -8,6 +8,7 @@ function createBackend(initialProps = {}) {
   const files = new Map();
   const rows = [];
   const replies = [];
+  const tokens = []; // 呼叫 LINE 時用的權杖
   const lineContent = new Map(); // 訊息 ID → Buffer
   let seq = 0;
 
@@ -36,7 +37,7 @@ function createBackend(initialProps = {}) {
   });
   const output = content => ({ content, setMimeType() { return this; } });
 
-  const context = vm.createContext({
+  const services = {
     console: { log() {}, warn: console.warn, error() {} },
     PropertiesService: { getScriptProperties: () => ({
       getProperty: k => props[k] ?? null, setProperty: (k, v) => { props[k] = v; }
@@ -68,18 +69,21 @@ function createBackend(initialProps = {}) {
       }
     },
     UrlFetchApp: { fetch: (url, opt) => {
+      tokens.push(opt.headers.Authorization);
       const m = url.match(/message\/(\w+)\/content$/);
       if (m) return lineContent.has(m[1]) ? response(200, lineContent.get(m[1]), 'image/png') : response(404, 'not found');
       replies.push(JSON.parse(opt.payload).messages[0]);
       return response(200, '{}');
     } }
-  });
-  vm.runInContext(fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8'), context);
-  context.setup();
+  };
+  const code = new vm.Script(fs.readFileSync(path.join(__dirname, '../apps-script/Code.gs'), 'utf8'));
+  // 每次請求都重新載入，和 Apps Script 一樣不會保留全域變數
+  const load = () => { const context = vm.createContext({ ...services }); code.runInContext(context); return context; };
+  load().setup();
 
   return {
-    props, files, rows, replies, lineContent,
-    post: (body, parameter = {}) => context.doPost({ parameter, postData: { contents: JSON.stringify(body) } }).content,
+    props, files, rows, replies, tokens, lineContent,
+    post: (body, parameter = {}) => load().doPost({ parameter, postData: { contents: JSON.stringify(body) } }).content,
     call(action, body = {}) { return JSON.parse(this.post({ key: props.ACCESS_KEY, action, ...body })); },
     line(event) { return this.post({ events: [event] }, { hook: props.HOOK_KEY }); }
   };

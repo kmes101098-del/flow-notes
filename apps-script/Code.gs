@@ -3,7 +3,7 @@
  * 文字存在試算表，圖片存在雲端硬碟的私人資料夾。部署步驟見 README.md。
  *
  * 指令碼屬性：
- *   LINE_CHANNEL_ACCESS_TOKEN  LINE 頻道的 Channel access token（手動填）
+ *   LINE_CHANNEL_ACCESS_TOKEN  只有使用獨立 LINE 帳號時才要填；和 TimeBoard 共用時由對方轉交
  *   WEB_APP_URL                部署後的 /exec 網址（手動填）
  *   APP_URL                    前端網址（手動填）
  *   ACCESS_KEY、HOOK_KEY、SHEET_ID、FOLDER_ID、OWNER_ID 由程式產生，請勿外流
@@ -13,6 +13,8 @@ const TZ = 'Asia/Taipei';
 const MAX_TEXT = 20000;
 const MAX_IMAGES = 10;
 const MAX_IMAGE_BYTES = 12 * 1024 * 1024;
+let lineToken_ = '';     // TimeBoard 轉交的頻道權杖，只在這次請求使用
+let shared_ = false;     // 這次請求是不是由 TimeBoard 轉來的
 const GUARD = '\u200B'; // 加在文字最前面，避免「=1+1」「1/2」被試算表當成公式或日期
 
 /* ---------- 安裝 ---------- */
@@ -47,7 +49,8 @@ function showConnection() {
   }
   console.log([
     'LINE Webhook URL：' + url + '?hook=' + prop_('HOOK_KEY'),
-    '在 LINE 傳給機器人：綁定 ' + prop_('ACCESS_KEY'),
+    '　和 TimeBoard 共用 LINE 帳號時，改填到 TimeBoard 的指令碼屬性 NOTES_HOOK_URL',
+    '在 LINE 傳給機器人：筆記 綁定 ' + prop_('ACCESS_KEY') + '（獨立帳號時不用加「筆記」）',
     '後端網址：' + url,
     '存取金鑰：' + prop_('ACCESS_KEY'),
     prop_('APP_URL') ? '一鍵連線：' + connectLink_() : '（填入 APP_URL 後會顯示一鍵連線連結）'
@@ -86,7 +89,15 @@ function doPost(e) {
   const hook = e && e.parameter && e.parameter.hook;
   if (hook) {
     if (prop_('HOOK_KEY') && hook === prop_('HOOK_KEY')) {
-      (JSON.parse(e.postData.contents).events || []).forEach(function (event) {
+      const payload = JSON.parse(e.postData.contents);
+      const events = payload.events || [];
+      if (payload.forward) {
+        lineToken_ = payload.token || '';
+        shared_ = true;
+        // 共用帳號的其他使用者交回 TimeBoard 處理
+        if (!events.every(isMine_)) return json_({ handled: false });
+      }
+      events.forEach(function (event) {
         try {
           handleLine_(event);
         } catch (err) {
@@ -94,6 +105,7 @@ function doPost(e) {
           reply_(event.replyToken, '⚠️ 這則沒有存到，請再傳一次。');
         }
       });
+      if (payload.forward) return json_({ handled: true });
     }
     return HtmlService.createHtmlOutput('ok'); // ContentService 會轉址，LINE 會判定失敗
   }
@@ -252,6 +264,15 @@ function patchNote_(id, changes) {
 
 /* ---------- LINE ---------- */
 
+function token_() { return lineToken_ || prop_('LINE_CHANNEL_ACCESS_TOKEN'); }
+
+/** 主人的訊息，或任何人的綁定指令 */
+function isMine_(event) {
+  const text = event.message && event.message.type === 'text' ? event.message.text.trim() : '';
+  return Boolean(prop_('OWNER_ID')) && event.source.userId === prop_('OWNER_ID') ||
+    !event.noteOnly && /^綁定(\s|$)/.test(text);
+}
+
 function handleLine_(event) {
   const userId = event.source && event.source.type === 'user' && event.source.userId;
   if (!userId) return;
@@ -264,7 +285,7 @@ function handleLine_(event) {
       PropertiesService.getScriptProperties().setProperty('OWNER_ID', userId);
       return reply_(event.replyToken, '✅ 綁定完成！\n\n' + helpText_());
     }
-    return reply_(event.replyToken, '這是私人筆記機器人。主人請傳「綁定 存取金鑰」。');
+    return reply_(event.replyToken, shared_ ? '存取金鑰不正確。' : '這是私人筆記機器人。主人請傳「綁定 存取金鑰」。');
   }
 
   if (event.type === 'postback') {
@@ -277,7 +298,9 @@ function handleLine_(event) {
   if (message.type === 'image') return lineImage_(event, message);
   if (message.type !== 'text') return reply_(event.replyToken, '目前只能記文字和圖片。');
 
-  if (/^綁定\s/.test(text)) return reply_(event.replyToken, '已經綁定了。'); // 別把金鑰存成筆記
+  // 別把金鑰存成筆記
+  if (text.indexOf(prop_('ACCESS_KEY')) >= 0 || !event.noteOnly && /^綁定(\s|$)/.test(text)) return reply_(event.replyToken, '已經綁定了。');
+  if (event.noteOnly) return lineText_(event, message);
   if (/^(說明|help)$/i.test(text)) return reply_(event.replyToken, helpText_());
   if (text === '登入') {
     return reply_(event.replyToken, prop_('APP_URL') && prop_('WEB_APP_URL')
@@ -296,6 +319,10 @@ function handleLine_(event) {
     })));
   }
 
+  lineText_(event, message);
+}
+
+function lineText_(event, message) {
   const id = 'line-' + message.id;
   addNote_({ id: id, text: message.text, createdAt: event.timestamp, source: 'line' });
   reply_(event.replyToken, '✓ 已記下', id);
@@ -306,7 +333,7 @@ function lineImage_(event, message) {
   const set = message.imageSet;
   const id = set ? 'lineset-' + set.id : 'line-' + message.id;
   const res = UrlFetchApp.fetch('https://api-data.line.me/v2/bot/message/' + message.id + '/content', {
-    headers: { Authorization: 'Bearer ' + prop_('LINE_CHANNEL_ACCESS_TOKEN') }, muteHttpExceptions: true
+    headers: { Authorization: 'Bearer ' + token_() }, muteHttpExceptions: true
   });
   if (res.getResponseCode() !== 200) throw new Error('LINE 圖片下載失敗：' + res.getResponseCode());
 
@@ -347,6 +374,10 @@ function digest_(title, notes) {
 }
 
 function helpText_() {
+  if (shared_) {
+    return ['流水筆記：直接傳圖片，或傳「記 內容」。', '', '記 靈感 #標籤　記一則並分類', '記 待辦 買牛奶　記成可勾選的待辦',
+      '筆記 今天　列出今天的筆記', '筆記 找 關鍵字　搜尋', '筆記 登入　取得手機／電腦的連線連結', '', '其他文字照舊建立 TimeBoard 便條。'].join('\n');
+  }
   return ['直接傳文字或圖片就會記下來。', '', '#標籤　自動分類', '待辦 買牛奶　記成待辦事項',
     '今天　列出今天的筆記', '找 關鍵字　搜尋', '登入　取得手機／電腦的連線連結'].join('\n');
 }
@@ -361,7 +392,7 @@ function reply_(replyToken, text, undoId) {
   try {
     const res = UrlFetchApp.fetch('https://api.line.me/v2/bot/message/reply', {
       method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-      headers: { Authorization: 'Bearer ' + prop_('LINE_CHANNEL_ACCESS_TOKEN') },
+      headers: { Authorization: 'Bearer ' + token_() },
       payload: JSON.stringify({ replyToken: replyToken, messages: [message] })
     });
     if (res.getResponseCode() !== 200) console.warn('LINE 回覆失敗：' + res.getContentText());
