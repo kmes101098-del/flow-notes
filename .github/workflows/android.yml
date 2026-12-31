@@ -20,8 +20,9 @@ jobs:
       # 保留同一把簽署金鑰，新版才能直接覆蓋安裝
       - uses: actions/cache@v4
         with: { path: ~/.android/debug.keystore, key: signing-key-v1 }
-      - run: gradle --no-daemon assembleDebug assembleRelease lintRelease
-        working-directory: android
+      - name: 建置
+        shell: bash
+        run: mkdir -p shots && gradle --no-daemon -p android assembleDebug assembleRelease lintRelease 2>&1 | tee shots/build.txt
       - name: 啟用模擬器加速
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -31,7 +32,7 @@ jobs:
           api-level: 34
           arch: x86_64
           profile: pixel_6
-          script: bash dev/android-test.sh
+          script: bash -o pipefail -c "bash dev/android-test.sh 2>&1 | sed -E 's/(connect=|key.{1,5})[A-Za-z0-9_-]{16,}/\\1***/g' | tee shots/test.txt"
       - name: 保存截圖
         if: always()
         run: |
