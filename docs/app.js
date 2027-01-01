@@ -304,11 +304,16 @@ function visibleNotes() {
   }).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
+// 日期一律顯示成 yy.mmdd，例如 27.0101, 週五
+function shortDate(d) {
+  const two = n => String(n).padStart(2, '0');
+  return `${two(d.getFullYear() % 100)}.${two(d.getMonth() + 1)}${two(d.getDate())}, 週${'日一二三四五六'[d.getDay()]}`;
+}
+
 function dayLabel(date) {
   const start = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
   const diff = Math.round((start(new Date()) - start(date)) / 864e5);
-  const year = date.getFullYear() === new Date().getFullYear() ? undefined : 'numeric';
-  const full = date.toLocaleDateString('zh-TW', { year, month: 'long', day: 'numeric', weekday: 'short' });
+  const full = shortDate(date);
   return diff === 0 ? `今天　${full}` : diff === 1 ? `昨天　${full}` : full;
 }
 
@@ -575,7 +580,7 @@ $('export').onclick = () => {
   const lines = ['# 流水筆記'];
   list.forEach(n => {
     const date = new Date(n.createdAt);
-    const label = date.toLocaleDateString('zh-TW', { year: 'numeric', month: '2-digit', day: '2-digit', weekday: 'short' });
+    const label = shortDate(date);
     if (label !== day) { day = label; lines.push('', '## ' + label, ''); }
     const time = date.toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit', hour12: false });
     const text = isTodo(n) ? `[${n.done ? 'x' : ' '}] ${n.text.replace(TODO, '')}` : n.text;

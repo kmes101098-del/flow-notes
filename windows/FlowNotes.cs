@@ -380,7 +380,7 @@ class Widget : Window
 
     static string DayLabel(DateTime day)
     {
-        string date = (day.Year == DateTime.Now.Year ? "" : day.Year + "年 ") + day.Month + "月 " + day.Day + "日, " + Week[(int)day.DayOfWeek];
+        string date = day.ToString("yy.MMdd", System.Globalization.CultureInfo.InvariantCulture) + ", " + Week[(int)day.DayOfWeek];
         return day == DateTime.Today ? "今天, " + date : day == DateTime.Today.AddDays(-1) ? "昨天, " + date : date;
     }
 

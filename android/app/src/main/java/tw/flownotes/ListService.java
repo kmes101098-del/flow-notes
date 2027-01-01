@@ -18,6 +18,7 @@ import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 
 /** 小工具的清單：日期標題、筆記，新的在上面 */
 public class ListService extends RemoteViewsService {
@@ -49,7 +50,7 @@ public class ListService extends RemoteViewsService {
 
         private static String label(LocalDate d) {
             LocalDate today = LocalDate.now();
-            String date = (d.getYear() == today.getYear() ? "" : d.getYear() + "年 ") + d.getMonthValue() + "月 " + d.getDayOfMonth() + "日, " + WEEK[d.getDayOfWeek().getValue() - 1];
+            String date = d.format(DateTimeFormatter.ofPattern("yy.MMdd", Locale.ROOT)) + ", " + WEEK[d.getDayOfWeek().getValue() - 1];
             return d.equals(today) ? "今天, " + date : d.equals(today.minusDays(1)) ? "昨天, " + date : date;
         }
 
