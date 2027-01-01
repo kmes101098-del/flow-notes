@@ -1,5 +1,5 @@
 // 先抓最新版，離線時才用快取。只管自己的快取，不動同網域的其他網頁（例如 TimeBoard）
-const CACHE = 'flow-notes-v2';
+const CACHE = 'flow-notes-v3';
 const FILES = ['./', 'app.css', 'app.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

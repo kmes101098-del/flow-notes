@@ -304,10 +304,10 @@ function visibleNotes() {
   }).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
-// 日期一律顯示成 yy.mmdd，例如 27.0101, 週五
+// 日期一律顯示成 yy.mm.dd，例如 27.01.01, 週五
 function shortDate(d) {
   const two = n => String(n).padStart(2, '0');
-  return `${two(d.getFullYear() % 100)}.${two(d.getMonth() + 1)}${two(d.getDate())}, 週${'日一二三四五六'[d.getDay()]}`;
+  return `${two(d.getFullYear() % 100)}.${two(d.getMonth() + 1)}.${two(d.getDate())}, 週${'日一二三四五六'[d.getDay()]}`;
 }
 
 function dayLabel(date) {

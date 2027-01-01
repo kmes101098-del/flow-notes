@@ -50,7 +50,7 @@ public class ListService extends RemoteViewsService {
 
         private static String label(LocalDate d) {
             LocalDate today = LocalDate.now();
-            String date = d.format(DateTimeFormatter.ofPattern("yy.MMdd", Locale.ROOT)) + ", " + WEEK[d.getDayOfWeek().getValue() - 1];
+            String date = d.format(DateTimeFormatter.ofPattern("yy.MM.dd", Locale.ROOT)) + ", " + WEEK[d.getDayOfWeek().getValue() - 1];
             return d.equals(today) ? "今天, " + date : d.equals(today.minusDays(1)) ? "昨天, " + date : date;
         }
 

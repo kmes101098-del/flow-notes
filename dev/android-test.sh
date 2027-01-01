@@ -21,7 +21,7 @@ tap() { # 依文字或說明點擊
   local b=$(ui | grep -oP "<node[^>]*(text|content-desc)=\"$1\"[^>]*" | head -1 | grep -oP 'bounds="\[\K[^"]*' | tr -c '0-9\n' ' ')
   set -- $b; test -n "$4"; adb shell input tap $((($1+$3)/2)) $((($2+$4)/2)); }
 ui > ui.xml
-grep -q '買牛奶' ui.xml; grep -qE '今天, [0-9]{2}\.[0-9]{4}, 週' ui.xml; grep -q '昨天, ' ui.xml
+grep -q '買牛奶' ui.xml; grep -qE '今天, [0-9]{2}\.[0-9]{2}\.[0-9]{2}, 週' ui.xml; grep -q '昨天, ' ui.xml
 tap '標示完成'; sleep 8
 tap '新增筆記'; sleep 3
 adb shell input text 'typed-on-phone'; sleep 1
