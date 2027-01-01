@@ -19,9 +19,10 @@ jobs:
         with: { gradle-version: '8.9' }
       # 保留同一把簽署金鑰，新版才能直接覆蓋安裝
       - uses: actions/cache@v4
-        with: { path: ~/.android/debug.keystore, key: signing-key-v1 }
+        with: { path: ~/.android/debug.keystore, key: signing-key-v2 }
       - name: 建置
         shell: bash
+        env: { ANDROID_USER_HOME: /home/runner/.android } # 讓金鑰存到上面快取的位置
         run: mkdir -p shots && gradle --no-daemon -p android assembleDebug assembleRelease lintRelease 2>&1 | tee shots/build.txt
       - name: 啟用模擬器加速
         run: |
