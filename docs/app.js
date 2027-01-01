@@ -304,17 +304,15 @@ function visibleNotes() {
   }).sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
-// 日期一律顯示成 yy.mm.dd，例如 27.01.01, 週五
+// 日期一律顯示成 yyyy.mm.dd，例如 2027.01.01
 function shortDate(d) {
   const two = n => String(n).padStart(2, '0');
-  return `${two(d.getFullYear() % 100)}.${two(d.getMonth() + 1)}.${two(d.getDate())}, 週${'日一二三四五六'[d.getDay()]}`;
+  return `${d.getFullYear()}.${two(d.getMonth() + 1)}.${two(d.getDate())}`;
 }
 
 function dayLabel(date) {
-  const start = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const diff = Math.round((start(new Date()) - start(date)) / 864e5);
   const full = shortDate(date);
-  return diff === 0 ? `今天　${full}` : diff === 1 ? `昨天　${full}` : full;
+  return full === shortDate(new Date()) ? `今天　${full}` : full;
 }
 
 function render() {

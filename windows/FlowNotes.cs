@@ -128,7 +128,6 @@ class Widget : Window
 {
     const string AppUrl = "https://kmes101098-del.github.io/flow-notes/";
     const int MaxNotes = 80;
-    static readonly string[] Week = { "週日", "週一", "週二", "週三", "週四", "週五", "週六" };
 
     readonly Dictionary<string, Note> notes = new Dictionary<string, Note>();
     readonly Dictionary<string, BitmapSource> thumbs = new Dictionary<string, BitmapSource>();
@@ -380,8 +379,8 @@ class Widget : Window
 
     static string DayLabel(DateTime day)
     {
-        string date = day.ToString("yy.MM.dd", System.Globalization.CultureInfo.InvariantCulture) + ", " + Week[(int)day.DayOfWeek];
-        return day == DateTime.Today ? "今天, " + date : day == DateTime.Today.AddDays(-1) ? "昨天, " + date : date;
+        string date = day.ToString("yyyy.MM.dd", System.Globalization.CultureInfo.InvariantCulture);
+        return day == DateTime.Today ? "今天, " + date : date;
     }
 
     void Draw()

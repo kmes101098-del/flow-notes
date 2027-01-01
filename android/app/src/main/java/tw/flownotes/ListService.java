@@ -25,7 +25,6 @@ public class ListService extends RemoteViewsService {
     @Override public RemoteViewsFactory onGetViewFactory(Intent intent) { return new Factory(getApplicationContext()); }
 
     private static final class Factory implements RemoteViewsFactory {
-        private static final String[] WEEK = { "週一", "週二", "週三", "週四", "週五", "週六", "週日" };
         private static final int[] PHOTOS = { R.id.p0, R.id.p1, R.id.p2 };
         private final Context c;
         private List<Object> rows = new ArrayList<>(); // LocalDate、JSONObject，或 "" 代表今天沒有筆記
@@ -49,9 +48,8 @@ public class ListService extends RemoteViewsService {
         }
 
         private static String label(LocalDate d) {
-            LocalDate today = LocalDate.now();
-            String date = d.format(DateTimeFormatter.ofPattern("yy.MM.dd", Locale.ROOT)) + ", " + WEEK[d.getDayOfWeek().getValue() - 1];
-            return d.equals(today) ? "今天, " + date : d.equals(today.minusDays(1)) ? "昨天, " + date : date;
+            String date = d.format(DateTimeFormatter.ofPattern("yyyy.MM.dd", Locale.ROOT));
+            return d.equals(LocalDate.now()) ? "今天, " + date : date;
         }
 
         @Override public RemoteViews getViewAt(int position) {
